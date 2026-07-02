@@ -1,0 +1,29 @@
+name: Trigger Copilot Review via PAT
+
+on:
+  pull_request:
+    # Trigger when a PR is opened, or when new code is pushed (synchronize)
+    types: [opened, synchronize]
+
+jobs:
+  request-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request Native Copilot Review
+        env:
+          # Overriding the default GitHub token with the subscriber's PAT
+          GH_TOKEN: ${{ secrets.COPILOT_USER_PAT }}
+        run: |
+          echo "Requesting Copilot review on behalf of the subscribed user..."
+          gh pr edit ${{ github.event.pull_request.number }} \
+            --repo ${{ github.repository }} \
+            --add-reviewer @copilot
+
+      # OPTIONAL: Un-comment the lines below if you also want to try forcing a comment trigger
+      # - name: Post Comment Trigger
+      #   env:
+      #     GH_TOKEN: ${{ secrets.COPILOT_USER_PAT }}
+      #   run: |
+      #     gh pr comment ${{ github.event.pull_request.number }} \
+      #       --repo ${{ github.repository }} \
+      #       --body "@copilot review"
